@@ -39,9 +39,6 @@ Sudoku/
 │       └── static/
 │           ├── app.js
 │           └── style.css
-├── docs/
-│   ├── PLAN.md
-│   └── INFORME.md
 ├── main.py             # lanza el prototipo Tkinter
 ├── requirements.txt    # Flask + pytest
 ├── .gitignore
@@ -116,48 +113,3 @@ El prototipo permite:
 - borrar, deshacer y cronometrar,
 - validar conflictos de fila, columna y subcuadrícula,
 - ver la solución del generador con el botón **VER SOLUCIÓN**.
-
-## Limitaciones conocidas
-
-1. **Unicidad**: `ui/adapter.py` quita pistas al azar sin comprobar cuántas
-   soluciones quedan. Puede generar tableros con más de una solución. La
-   corrección depende de `core/generator.py` y de `contar_soluciones()`.
-2. **UI ↔ core**: la UI todavía no llama a `core/`; usa el adaptador
-   provisional.
-3. **Sin solver real en la UI**: el botón **VER SOLUCIÓN** muestra la solución
-   guardada por el generador, no ejecuta backtracking, MRV ni propagación.
-4. **Web mínima**: por ahora solo existe la ruta `/`; falta el tablero y la API.
-5. **Sin tests**: no hay pruebas automatizadas en este momento.
-
-## Reparto del trabajo
-
-El detalle actualizado está en [`docs/PLAN.md`](docs/PLAN.md):
-
-| Quién | Archivos | Entrega |
-| --- | --- | --- |
-| Yuls | `ui/`, `main.py`, `benchmark.py`, README, Git | UI web Flask, conexión al core, benchmark y demo |
-| A | `core/board.py`, `core/rules.py`, `core/generator.py` | Tablero, reglas y generador con solución única |
-| B | `core/solver.py` | Backtracking, conteo de soluciones y despachador |
-| C | `core/constraints.py` | Propagación de restricciones y MRV |
-| Todos | `docs/INFORME.md` | Sección de lo que implementó cada uno |
-
-## Próxima etapa: Flask
-
-La versión web va a vivir en `ui/web/` y va a reutilizar `core/` mediante
-`ui/adapter.py`. Endpoints previstos:
-
-- `POST /api/generar`
-- `POST /api/resolver`
-- `POST /api/validar`
-- `POST /api/contar`
-
-La UI va a mostrar el tablero inicial, la solución, los conflictos y las
-métricas de las tres estrategias.
-
-## Git
-
-El repositorio todavía no tiene commits. `_referencia/` y `__pycache__/` están
-ignorados por `.gitignore` y no se suben.
-
-Antes de commitear, actualizar este README y `docs/PLAN.md` si cambia el
-alcance. No agregar archivos generados ni `_referencia/`.
