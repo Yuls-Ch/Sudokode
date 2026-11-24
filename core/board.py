@@ -6,26 +6,34 @@ Convención del proyecto (TODOS la respetan):
 """
 
 
-def crear_vacio():
-    """Devuelve un grid 9x9 lleno de ceros."""
-    raise NotImplementedError
+def crear_vacio(): 
+    return [[0] * 9 for _ in range(9)]
 
 
-def copiar(grid):
-    """Copia profunda del grid (no compartir filas entre copias)."""
-    raise NotImplementedError
+def copiar(grid): 
+    return [fila[:] for fila in grid]
 
 
-def desde_texto(texto):
-    """Convierte 81 caracteres ('.' o '0' = vacío) en grid. Útil para casos de prueba."""
-    raise NotImplementedError
+def desde_texto(texto): 
+    if len(texto) != 81:
+        raise ValueError("El tablero debe tener 81 caracteres.")
+    grid = crear_vacio()
+    for i, caracter in enumerate(texto):
+        if caracter not in ".0123456789":
+            raise ValueError("Solo se admiten puntos y dígitos del 0 al 9.")
+        if caracter != ".":
+            grid[i // 9][i % 9] = int(caracter)
+    return grid
 
 
-def a_texto(grid):
-    """Inverso de desde_texto: 81 caracteres."""
-    raise NotImplementedError
+def a_texto(grid): 
+    return "".join(str(valor) for fila in grid for valor in fila)
 
 
-def mostrar(grid):
-    """Imprime el tablero en consola con separadores de subcuadrícula (para la demostración)."""
-    raise NotImplementedError
+def mostrar(grid): 
+    for i, fila in enumerate(grid):
+        if i in (3, 6):
+            print("------+-------+------")
+        celdas = [str(valor) if valor else "." for valor in fila]
+        grupos = [" ".join(celdas[j:j + 3]) for j in (0, 3, 6)]
+        print(" | ".join(grupos))
