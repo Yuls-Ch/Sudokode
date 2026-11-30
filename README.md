@@ -55,8 +55,7 @@ Sudoku/
 
 > Solo se despliega `web/`. `core/` y `tests/` quedan fuera de la publicación.
 > Los prototipos anteriores de Tkinter y Flask se conservan fuera de este
-> repositorio, como respaldo. El informe y la documentación académica también
-> se mantienen fuera del repositorio.
+> repositorio, como respaldo.
 
 ## Ejecutar en local
 
