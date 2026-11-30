@@ -1,115 +1,128 @@
 # Sudokode
 
-Generador y resolvedor de Sudoku en Python para el curso **Análisis de
-Algoritmos y Estrategias de Programación**.
+Generador y resolvedor de Sudoku **web** para el curso *Análisis de Algoritmos
+y Estrategias de Programación*.
 
-## Estado actual
+La aplicación publicada es 100 % estática (HTML + CSS + JavaScript), funciona
+en el navegador sin backend y está lista para **Firebase Hosting**. El motor
+incluye backtracking, MRV y propagación de restricciones; la interfaz resuelve
+con propagación + MRV y genera tableros con **solución única verificada**.
 
-| Parte | Estado |
-| --- | --- |
-| `core/` | Contratos definidos, funciones sin implementar (`NotImplementedError`) |
-| `ui/app.py` | Prototipo de escritorio con Tkinter, funcional como juego |
-| `ui/adapter.py` | Generador provisional; **no garantiza solución única** |
-| Conexión UI ↔ core | Pendiente |
-| Interfaz web (Flask) | Esqueleto mínimo; `/` responde |
-| Tests | Pendientes |
-| Informe | Borrador en `docs/INFORME.md` |
+`core/` contiene la misma lógica en Python como implementación de referencia y
+para validar los algoritmos con pruebas. **La web no ejecuta Python**: el motor
+que usa el navegador es `web/js/engine.js`.
 
-> El prototipo Tkinter sirve para visualizar la idea, pero todavía no usa los
-> algoritmos de `core/`. La versión que se va a entregar será web con Flask.
+## Demo
+
+- Generar tableros por dificultad: Fácil 40, Medio 32 y Difícil 26 pistas.
+- Cada puzzle se genera comprobando que tenga **exactamente una solución**.
+- Resolver el tablero y ver los nodos, retrocesos y tiempo utilizados.
+- Validar filas, columnas y subcuadrículas con las celdas en conflicto marcadas.
+- Verificar la **multiplicidad** de un tablero con conteo de soluciones y corte
+  en 2.
+- Jugar con teclado o mouse, deshacer, borrar, cronómetro y guardado automático
+  en `localStorage`.
 
 ## Estructura
 
 ```text
 Sudoku/
-├── core/
+├── web/                        # Aplicación final (carpeta que se despliega)
+│   ├── index.html
+│   ├── css/styles.css
+│   ├── js/
+│   │   ├── engine.js           # reglas, solver, generador y conteo
+│   │   └── app.js              # interfaz y estado de la partida
+│   ├── assets/icon.svg
+│   └── manifest.webmanifest
+├── core/                       # Implementación Python de referencia
 │   ├── board.py
 │   ├── rules.py
 │   ├── constraints.py
 │   ├── solver.py
 │   └── generator.py
-├── ui/
-│   ├── __init__.py
-│   ├── app.py          # prototipo Tkinter
-│   ├── adapter.py      # puente provisional hacia la UI
-│   ├── theme.py
-│   └── web/
-│       ├── app.py      # Flask mínimo
-│       ├── index.html
-│       └── static/
-│           ├── app.js
-│           └── style.css
-├── main.py             # lanza el prototipo Tkinter
-├── requirements.txt    # Flask + pytest
-├── .gitignore
+├── tests/
+│   ├── engine.test.js          # pruebas del motor web
+│   ├── test_core.py            # pruebas Python
+│   ├── test_solver.py
+│   └── test_constraints.py
+├── main.py                     # servidor local alternativo
+├── firebase.json               # configuración de Firebase Hosting
+├── .firebaserc                 # proyecto por defecto (cambiar por el propio)
+├── requirements.txt
 └── README.md
 ```
 
-## Instalación para el equipo
+> Solo se despliega `web/`. `core/` y `tests/` quedan fuera de la publicación.
+> Los prototipos anteriores de Tkinter y Flask se conservan fuera de este
+> repositorio, como respaldo. El informe y la documentación académica también
+> se mantienen fuera del repositorio.
 
-Requisitos:
+## Ejecutar en local
 
-- Python 3.14 (o 3.11+).
-- Git.
-- En Windows, Tkinter ya viene con Python. En Linux puede faltar:
-  `sudo apt install python3-tk`.
-
-Windows (`cmd.exe`):
-
-```bat
-git clone https://github.com/Yuls-Ch/Sudokode.git
-cd Sudokode
-py -3.14 -m venv .venv
-.venv\Scripts\activate.bat
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-Linux/macOS:
-
-```bash
-git clone https://github.com/Yuls-Ch/Sudokode.git
-cd Sudokode
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
-
-> `core/` solo usa la biblioteca estándar. Flask es para la web y `pytest`
-> para las pruebas.
-
-## Ejecutar el prototipo
+No hace falta instalar dependencias para la web. Desde la raíz del proyecto:
 
 ```powershell
-py main.py
+python -m http.server 8000 --directory web
 ```
 
-> En esta máquina `python main.py` no funciona porque `python` apunta al alias
-> de Microsoft Store. Usá `py` o activá un entorno virtual.
-
-## Ejecutar la web (Flask)
-
-En `cmd.exe`, la activación correcta del entorno es:
-
-```bat
-.venv\Scripts\activate.bat
-python -m flask --app ui.web.app run --debug
-```
-
-También se puede ejecutar sin activar:
+Abrir <http://127.0.0.1:8000/>. También se puede usar cualquier servidor
+estático, por ejemplo:
 
 ```powershell
-.venv\Scripts\python.exe -m flask --app ui.web.app run --debug
+npx serve web
 ```
 
-Abrir <http://127.0.0.1:5000/>. Flask ya está instalado dentro de `.venv`.
+No abras `web/index.html` con doble clic si el navegador bloquea módulos o el
+manifest; usá un servidor local.
 
-El prototipo permite:
+## Pruebas
 
-- generar una partida por nivel,
-- seleccionar celdas con el mouse o las flechas,
-- escribir números con el teclado o el panel,
-- borrar, deshacer y cronometrar,
-- validar conflictos de fila, columna y subcuadrícula,
-- ver la solución del generador con el botón **VER SOLUCIÓN**.
+Requiere Node.js 18 o superior para el motor web y Python con `pytest` para la
+implementación de referencia.
+
+```powershell
+node --test tests/engine.test.js
+.venv\Scripts\python.exe -m pytest -q
+```
+
+## Algoritmos
+
+| Enfoque | Qué hace | Web | Python |
+| --- | --- | --- | --- |
+| Backtracking clásico | Recorre la primera casilla vacía y prueba 1..9 con retroceso. | `resolverBacktracking` | `solver.resolver` |
+| MRV | Elige la casilla con **menos candidatos**; reduce la ramificación. | `resolverMRV` | `solver.resolver(..., "mrv")` |
+| Propagación + MRV | Asigna *naked singles* y *hidden singles*, elimina candidatos de vecinos y después ramifica con MRV. | `propagar` + `resolverPropagacion` | `constraints.resolver_propagacion` |
+| Generación | Llena un tablero completo al azar y quita pistas comprobando unicidad en cada paso. | `generarCompleto` / `generarPuzzle` | `generator.generar_puzzle` |
+| Conteo de soluciones | Cuenta con corte temprano (`límite = 2`) para detectar ambigüedad. | `contarSoluciones` | `solver.contar_soluciones` |
+
+## Publicar en Firebase
+
+1. Instalar la CLI y autenticarse:
+
+```powershell
+npm install -g firebase-tools
+firebase login
+```
+
+2. Vincular el proyecto de Firebase:
+
+```powershell
+firebase use --add
+```
+
+3. Probar en local:
+
+```powershell
+firebase emulators:start --only hosting
+```
+
+4. Desplegar:
+
+```powershell
+firebase deploy --only hosting
+```
+
+`firebase.json` publica únicamente la carpeta `web/`. El proyecto de ejemplo en
+`.firebaserc` (`sudokode-app`) debe reemplazarse por el proyecto real o
+vincularse con `firebase use --add`.

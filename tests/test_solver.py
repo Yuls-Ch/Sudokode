@@ -30,6 +30,15 @@ class TestSolver(unittest.TestCase):
         self.assertIsNotNone(solucion)
         self.assertTrue(es_solucion_valida(solucion))
 
+    def test_propagacion(self):
+        solucion = resolver(self.grid, estrategia="propagacion")
+        self.assertIsNotNone(solucion)
+        self.assertTrue(es_solucion_valida(solucion))
+
+    def test_estrategia_desconocida(self):
+        with self.assertRaises(ValueError):
+            resolver(self.grid, estrategia="aleatoria")
+
     def test_solucion_unica(self):
         self.assertEqual(contar_soluciones(self.grid), 1)
 

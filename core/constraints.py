@@ -72,3 +72,33 @@ def select_mrv_cell(domains: Domains) -> Optional[Coord]:
     if not domains:
         return None
     return min(domains.keys(), key=lambda cell: len(domains[cell]))
+
+
+def resolver_propagacion(board: Board) -> Optional[Board]:
+    from .rules import conflictos
+
+    if conflictos(board):
+        return None
+
+    def buscar(actual: Board) -> Optional[Board]:
+        ok, parcial, dominios = propagate(actual)
+        if not ok:
+            return None
+
+        if not dominios:
+            return parcial
+
+        celda = select_mrv_cell(dominios)
+        if celda is None:
+            return parcial
+
+        for valor in sorted(dominios[celda]):
+            copia = [fila[:] for fila in parcial]
+            copia[celda[0]][celda[1]] = valor
+            resuelto = buscar(copia)
+            if resuelto is not None:
+                return resuelto
+
+        return None
+
+    return buscar([fila[:] for fila in board])

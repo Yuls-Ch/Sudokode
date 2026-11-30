@@ -1,26 +1,28 @@
-# Entornos virtuales
+# Entorno local
 .venv/
 venv/
-env/
-
-# Copia local de referencia (no se sube)
 _referencia/
+
+# Prototipos archivados fuera de la entrega
+legacy/
 
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
-build/
-dist/
-
-# Pruebas y herramientas
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
 
-# Editores / sistema
+# Node (herramientas de desarrollo)
+node_modules/
+
+# Firebase
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+ui-debug.log
+database-debug.log
+*.log
+
+# Editores y sistema
 .vscode/
 .idea/
 *.swp
