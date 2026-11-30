@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0B0B0C">
+  <meta name="description" content="Sudokode: generador y resolvedor de Sudoku con backtracking, MRV y propagación de restricciones. Demostración interactiva de reglas y unicidad de solución.">
+  <title>Sudokode · Generador y resolvedor de Sudoku</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span class="brand-copy">
+          <h1>SUDOKODE</h1>
+          <p>Generador y resolvedor de Sudoku</p>
+        </span>
+      </a>
+      <div class="topbar-meta">
+        <span class="pill" id="game-label">Partida #001</span>
+        <span class="pill pill-live" id="unique-pill" title="Estado de unicidad del puzzle generado">
+          <span class="dot" aria-hidden="true"></span> Solución única
+        </span>
+      </div>
+    </header>
+
+    <main class="layout" id="inicio">
+      <aside class="panel panel-left" aria-label="Información de la partida">
+        <section class="card">
+          <label class="field-label" for="nivel">Dificultad</label>
+          <select id="nivel" class="select">
+            <option value="Fácil">Fácil · 40 pistas</option>
+            <option value="Medio" selected>Medio · 32 pistas</option>
+            <option value="Difícil">Difícil · 26 pistas</option>
+          </select>
+
+          <div class="stats" aria-live="polite">
+            <div class="stat">
+              <span>Movimientos</span>
+              <strong id="moves">0</strong>
+            </div>
+            <div class="stat">
+              <span>Pistas</span>
+              <strong id="clues">—</strong>
+            </div>
+            <div class="stat">
+              <span>Vacías</span>
+              <strong id="empties">—</strong>
+            </div>
+            <div class="stat">
+              <span>Soluciones</span>
+              <strong id="solutions">—</strong>
+            </div>
+          </div>
+
+          <button id="new-game" class="btn btn-primary btn-block" type="button">
+            Nueva partida
+          </button>
+        </section>
+
+        <section class="card timer-card">
+          <div class="card-heading">
+            <span class="field-label">Contador</span>
+            <button id="toggle-timer" class="icon-button" type="button" aria-label="Pausar contador" title="Pausar">❚❚</button>
+          </div>
+          <div id="timer" class="timer" aria-live="off">00:00:00</div>
+          <button id="reset-timer" class="btn btn-ghost btn-small" type="button">Reiniciar</button>
+        </section>
+
+        <section class="card status-card">
+          <span class="field-label">Estado</span>
+          <p id="status" class="status neutral" role="status" aria-live="polite">Cargando partida…</p>
+        </section>
+      </aside>
+
+      <section class="board-area" aria-label="Tablero de Sudoku">
+        <div class="board-shell">
+          <div id="board" class="board" role="group" aria-label="Tablero de Sudoku de 9 por 9"></div>
+        </div>
+
+        <div class="legend" aria-label="Leyenda">
+          <span><i class="legend-dot given"></i> Pista</span>
+          <span><i class="legend-dot user"></i> Tu número</span>
+          <span><i class="legend-dot conflict"></i> Conflicto</span>
+          <span><i class="legend-dot reveal"></i> Solución</span>
+        </div>
+
+        <div class="board-tools">
+          <button id="undo" class="btn btn-ghost" type="button">↶ Deshacer</button>
+          <button id="erase" class="btn btn-ghost" type="button">⌫ Borrar</button>
+          <button id="validate" class="btn btn-ghost" type="button">Validar reglas</button>
+        </div>
+
+        <p class="keyboard-hint">
+          Teclado: <kbd>1</kbd>–<kbd>9</kbd> escribe · <kbd>←↑↓→</kbd> navega ·
+          <kbd>Supr</kbd> borra
+        </p>
+      </section>
+
+      <aside class="panel panel-right" aria-label="Acciones">
+        <section class="numpad-card card">
+          <span class="field-label">Número</span>
+          <div id="numpad" class="numpad" role="group" aria-label="Elegir número">
+            <button class="num" type="button" data-n="1">1</button>
+            <button class="num" type="button" data-n="2">2</button>
+            <button class="num" type="button" data-n="3">3</button>
+            <button class="num" type="button" data-n="4">4</button>
+            <button class="num" type="button" data-n="5">5</button>
+            <button class="num" type="button" data-n="6">6</button>
+            <button class="num" type="button" data-n="7">7</button>
+            <button class="num" type="button" data-n="8">8</button>
+            <button class="num" type="button" data-n="9">9</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <button id="solve" class="btn btn-soft btn-block" type="button">Resolver</button>
+          <button id="show-solution" class="btn btn-ghost btn-block" type="button">Ver solución generada</button>
+          <button id="check-unique" class="btn btn-ghost btn-block" type="button">Verificar unicidad</button>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Sudokode · Análisis de Algoritmos · HTML + CSS + JavaScript</span>
+      <span class="footer-links">
+        <a href="https://github.com/Yuls-Ch/Sudokode" target="_blank" rel="noopener">GitHub</a>
+      </span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <noscript>
+    <p class="noscript">Esta interfaz necesita JavaScript para funcionar.</p>
+  </noscript>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

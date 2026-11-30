@@ -1,10 +1,9 @@
 """
-solver.py - Resolución de Sudoku mediante backtracking.
+Resolvedor con backtracking.
 """
 
 from core.board import copiar
 from core.rules import candidatos, conflictos
-
 
 def _tablero_valido(grid):
     return (
@@ -16,7 +15,6 @@ def _tablero_valido(grid):
         )
         and not conflictos(grid)
     )
-
 
 def _elegir_celda(grid, estrategia):
     mejor = None
@@ -37,9 +35,7 @@ def _elegir_celda(grid, estrategia):
 
     return mejor
 
-
 def resolver(grid, estrategia="backtracking"):
-    """Devuelve un tablero resuelto o None si no tiene solución."""
 
     if estrategia not in ("backtracking", "mrv", "propagacion"):
         raise ValueError("Estrategia no reconocida.")
@@ -76,9 +72,7 @@ def resolver(grid, estrategia="backtracking"):
 
     return None
 
-
 def contar_soluciones(grid, limite=2, estrategia="mrv"):
-    """Cuenta las soluciones hasta alcanzar el límite indicado."""
 
     if estrategia not in ("backtracking", "mrv"):
         raise ValueError("Estrategia no reconocida.")

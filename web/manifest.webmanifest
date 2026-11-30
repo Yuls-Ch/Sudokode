@@ -1,0 +1,19 @@
+{
+  "name": "Sudokode · Generador y resolvedor de Sudoku",
+  "short_name": "Sudokode",
+  "description": "Generá tableros válidos con solución única, resolvelos con backtracking, MRV y propagación de restricciones, y validá las reglas del Sudoku.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

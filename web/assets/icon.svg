@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sudokode">
+  <rect width="512" height="512" rx="112" fill="#0B0B0C"/>
+  <rect x="56" y="56" width="400" height="400" rx="44" fill="#171719" stroke="#4A4A50" stroke-width="8"/>
+  <path d="M56 189h400M56 323h400M189 56v400M323 56v400" stroke="#4A4A50" stroke-width="8"/>
+  <path d="M256 128c-46 0-78 24-78 60 0 35 26 52 74 64 30 8 40 16 40 31 0 17-15 28-40 28-28 0-47-11-57-31l-30 22c15 29 45 46 87 46 50 0 84-26 84-66 0-37-27-55-77-68-28-7-38-14-38-28 0-14 13-24 35-24 22 0 38 9 47 26l28-24c-16-25-41-36-75-36z" fill="#C3F913"/>
+</svg>

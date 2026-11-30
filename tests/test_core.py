@@ -19,3 +19,12 @@ def test_generator_crea_puzzle_facil():
     puzzle, solucion = generar_puzzle("Fácil")
     assert es_solucion_valida(solucion)
     assert sum(celda != 0 for fila in puzzle for celda in fila) == 40
+
+
+def test_generator_garantiza_solucion_unica():
+    from core.solver import contar_soluciones
+
+    puzzle, solucion = generar_puzzle("Medio")
+    assert es_solucion_valida(solucion)
+    assert sum(celda != 0 for fila in puzzle for celda in fila) == 32
+    assert contar_soluciones(puzzle, limite=2) == 1
